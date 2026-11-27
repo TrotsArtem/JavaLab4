@@ -4,18 +4,24 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Scanner;
 
 public class Main {
 
+    // допоміжний метод для безпечного читання рядка з консолі
+    static String readConsoleLine(BufferedReader console) throws IOException {
+        String s = console.readLine();
+        return s == null ? "" : s.trim();
+    }
+
     // відкриття вхідного файлу (повторний запит, поки файл не знайдено)
-    static BufferedReader openInput(Scanner in) {
+    static BufferedReader openInput(BufferedReader console) throws IOException {
         BufferedReader reader = null;
         while (reader == null) {
             System.out.print("Введіть назву вхідного файлу: ");
-            String fileName = in.nextLine().trim();
+            String fileName = readConsoleLine(console);
             try {
                 reader = new BufferedReader(new FileReader(fileName));
             } catch (IOException ex) {
@@ -26,20 +32,20 @@ public class Main {
     }
 
     // відкриття вихідного файлу: створення, перезапис або дописування
-    static BufferedWriter openOutput(Scanner in) {
+    static BufferedWriter openOutput(BufferedReader console) throws IOException {
         BufferedWriter writer = null;
         while (writer == null) {
             System.out.print("Введіть назву вихідного файлу: ");
-            String fileName = in.nextLine().trim();
+            String fileName = readConsoleLine(console);
             File f = new File(fileName);
             boolean append = false;
             if (!f.exists()) {
                 System.out.print("Файлу не існує. Створити? (y/n): ");
-                if (!in.nextLine().trim().equalsIgnoreCase("y"))
+                if (!readConsoleLine(console).equalsIgnoreCase("y"))
                     continue;
             } else {
                 System.out.print("Файл існує. Перезаписати (r) чи дописати в кінець (a)? ");
-                String answer = in.nextLine().trim();
+                String answer = readConsoleLine(console);
                 if (answer.equalsIgnoreCase("a"))
                     append = true;
                 else if (!answer.equalsIgnoreCase("r")) {
@@ -57,8 +63,8 @@ public class Main {
     }
 
     // Завдання 1: вилучити повтори рядків і відсортувати їх за алфавітом
-    static void task1(Scanner in) throws IOException {
-        BufferedReader reader = openInput(in);
+    static void task1(BufferedReader console) throws IOException {
+        BufferedReader reader = openInput(console);
 
         // колекція для збереження рядків, прочитаних з файлу
         ArrayList<String> lines = new ArrayList<String>();
@@ -80,7 +86,7 @@ public class Main {
         // сортування рядків в алфавітному порядку
         Collections.sort(lines);
 
-        BufferedWriter writer = openOutput(in);
+        BufferedWriter writer = openOutput(console);
         for (i = 0; i < lines.size(); i++) {
             writer.write(lines.get(i));
             writer.newLine();
@@ -90,9 +96,9 @@ public class Main {
     }
 
     // Завдання 2: видалити зайві пропуски
-    static void task2(Scanner in) throws IOException {
-        BufferedReader reader = openInput(in);
-        BufferedWriter writer = openOutput(in);
+    static void task2(BufferedReader console) throws IOException {
+        BufferedReader reader = openInput(console);
+        BufferedWriter writer = openOutput(console);
 
         String line;
         while ((line = reader.readLine()) != null) {
@@ -109,23 +115,23 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        Scanner in = new Scanner(System.in);
+        BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
         boolean run = true;
         while (run) {
             System.out.println();
-            System.out.println("===== МЕНЮ =====");
-            System.out.println("1 - Завдання 1 (унікальні рядки, сортування)");
-            System.out.println("2 - Завдання 2 (видалення зайвих пропусків)");
+            System.out.println("МЕНЮ");
+            System.out.println("1 - Завдання (унікальні рядки, сортування)");
+            System.out.println("2 - Завдання (видалення зайвих пропусків)");
             System.out.println("0 - Вихід");
             System.out.print("Ваш вибір: ");
-            String choice = in.nextLine().trim();
             try {
+                String choice = readConsoleLine(console);
                 switch (choice) {
                     case "1":
-                        task1(in);
+                        task1(console);
                         break;
                     case "2":
-                        task2(in);
+                        task2(console);
                         break;
                     case "0":
                         run = false;
@@ -136,10 +142,14 @@ public class Main {
             } catch (IOException ex) {
                 System.out.println("Помилка вводу-виводу: " + ex.getMessage());
             } catch (Exception ex) {
-                System.out.println("Помилка!!!");
+                System.out.println("Помилка!");
             }
         }
-        in.close();
+        try {
+            console.close();
+        } catch (IOException ex) {
+            System.out.println("Помилка закриття консольного потоку.");
+        }
         System.out.println("Програму завершено.");
     }
 }
