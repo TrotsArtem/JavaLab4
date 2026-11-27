@@ -1,22 +1,15 @@
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.io.*;
+import java.util.*;
 
 public class Main {
 
-    // допоміжний метод для безпечного читання рядка з консолі
+    // метод для безпечного читання рядка
     static String readConsoleLine(BufferedReader console) throws IOException {
         String s = console.readLine();
         return s == null ? "" : s.trim();
     }
 
-    // відкриття вхідного файлу (повторний запит, поки файл не знайдено)
+    // відкриття вхідного файлу
     static BufferedReader openInput(BufferedReader console) throws IOException {
         BufferedReader reader = null;
         while (reader == null) {
@@ -31,7 +24,7 @@ public class Main {
         return reader;
     }
 
-    // відкриття вихідного файлу: створення, перезапис або дописування
+    // відкриття вихідного файлу
     static BufferedWriter openOutput(BufferedReader console) throws IOException {
         BufferedWriter writer = null;
         while (writer == null) {
@@ -62,11 +55,11 @@ public class Main {
         return writer;
     }
 
-    // Завдання 1: вилучити повтори рядків і відсортувати їх за алфавітом
+    // Завдання 1
     static void task1(BufferedReader console) throws IOException {
         BufferedReader reader = openInput(console);
 
-        // колекція для збереження рядків, прочитаних з файлу
+        // колекція для збереження рядків з файлу
         ArrayList<String> lines = new ArrayList<String>();
         String line;
         while ((line = reader.readLine()) != null) {
@@ -74,7 +67,7 @@ public class Main {
         }
         reader.close();
 
-        // вилучення повторень рядків
+        // вилучення повторень
         int i = 0;
         while (i < lines.size()) {
             if (lines.indexOf(lines.get(i)) != i)
@@ -83,7 +76,6 @@ public class Main {
                 i++;
         }
 
-        // сортування рядків в алфавітному порядку
         Collections.sort(lines);
 
         BufferedWriter writer = openOutput(console);
@@ -95,16 +87,13 @@ public class Main {
         System.out.println("Готово");
     }
 
-    // Завдання 2: видалити зайві пропуски
+    // Завдання 2
     static void task2(BufferedReader console) throws IOException {
         BufferedReader reader = openInput(console);
         BufferedWriter writer = openOutput(console);
 
         String line;
         while ((line = reader.readLine()) != null) {
-            // trim() прибирає пропуски на початку і в кінці,
-            // replaceAll стискає кілька пропусків/табуляцій до одного пробілу;
-            // порожні рядки залишаються порожніми
             line = line.trim().replaceAll("[ \\t]+", " ");
             writer.write(line);
             writer.newLine();
@@ -120,8 +109,8 @@ public class Main {
         while (run) {
             System.out.println();
             System.out.println("МЕНЮ");
-            System.out.println("1 - Завдання (унікальні рядки, сортування)");
-            System.out.println("2 - Завдання (видалення зайвих пропусків)");
+            System.out.println("1 - Завдання");
+            System.out.println("2 - Завдання");
             System.out.println("0 - Вихід");
             System.out.print("Ваш вибір: ");
             try {
